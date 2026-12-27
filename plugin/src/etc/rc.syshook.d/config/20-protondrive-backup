@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# Called for each configuration change. Runs detached: the script decides whether a
+# backup is wanted and groups a series of changes into a single one.
+exec /usr/local/sbin/configctl -dq protondrivebackup changed

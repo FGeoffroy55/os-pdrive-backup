@@ -1,0 +1,59 @@
+name: Tests
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plugin:
+    name: Engine, plugin and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/os-pdrive-backup
+          key: build-${{ hashFiles('scripts/versions.sh', 'scripts/setup.sh') }}
+      - run: scripts/setup.sh
+      # test.sh skips the plugin tests without PHP: fail here instead if the runner no longer provides it.
+      - run: php --version
+      - run: scripts/test.sh
+      - run: scripts/build.sh
+
+  repository:
+    name: Signed repository with pkg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PKG_COMMIT: 601bc9e0d2d62947e23a76602744ad731ccb4b8f # 2.10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the libraries used by pkg
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends libarchive-dev libbsd-dev libssl-dev liblzma-dev \
+              zlib1g-dev libbz2-dev libacl1-dev libattr1-dev libsqlite3-dev liblua5.2-dev liblzo2-dev pkg-config m4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: pkg
+        with:
+          path: ~/pkg
+          key: pkg-ubuntu-24.04-${{ env.PKG_COMMIT }}
+      - name: Build pkg for Linux
+        if: steps.pkg.outputs.cache-hit != 'true'
+        run: |
+          git init -q "$RUNNER_TEMP/pkg" && cd "$RUNNER_TEMP/pkg"
+          git fetch -q --depth 1 https://github.com/freebsd/pkg.git "$PKG_COMMIT" && git checkout -q FETCH_HEAD
+          ./configure --prefix=/usr/local > configure.log || { cat configure.log; exit 1; }
+          make -j"$(nproc)" > make.log 2>&1 || { tail -50 make.log; exit 1; }
+          install -D src/pkg ~/pkg/pkg
+      - run: PKG=~/pkg/pkg scripts/test-depot.sh

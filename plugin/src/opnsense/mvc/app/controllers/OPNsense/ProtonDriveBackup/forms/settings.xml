@@ -1,0 +1,68 @@
+<form>
+    <field>
+        <id>protondrivebackup.enabled</id>
+        <label>Enable</label>
+        <type>checkbox</type>
+        <help>Back up the configuration every day. Additional schedules can be added in System: Settings: Cron with the "Proton Drive configuration backup" command.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.backuptime</id>
+        <label>Backup time</label>
+        <type>text</type>
+        <help>Time of the daily backup, for example 03:30, in the time zone of the firewall. Leave empty to back up between 1 and 2 AM, together with the other remote backups.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.folder</id>
+        <label>Folder</label>
+        <type>text</type>
+        <help>Destination folder in "My files", for example Backups/OPNsense. Missing folders are created.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.prefixhostname</id>
+        <label>Use host name in file names</label>
+        <type>checkbox</type>
+        <help>Name files after the host and domain name instead of "config". Required when several firewalls share the same folder, otherwise they would clean up each other's backups.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.backupcount</id>
+        <label>Backup count</label>
+        <type>text</type>
+        <help>Number of backups to keep on Proton Drive. Set to 0 to keep all of them.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.prune</id>
+        <label>Old backups</label>
+        <type>dropdown</type>
+        <help>What to do with backups exceeding the count. Only files created by this plugin are ever removed. Files in the trash still count towards the storage quota.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.onchange</id>
+        <label>Back up on change</label>
+        <type>checkbox</type>
+        <help>Also back up shortly after each configuration change.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.changedelay</id>
+        <label>Delay after a change</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Seconds to wait after a change, so that a series of changes results in a single backup.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.encrypt</id>
+        <label>Encrypt with a password</label>
+        <type>checkbox</type>
+        <help>Proton Drive is already end-to-end encrypted. This adds a second layer using the OPNsense backup format, which the restore page can decrypt. Without the password the backup is lost.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.password</id>
+        <label>Encryption password</label>
+        <type>password</type>
+        <help>Leave empty to keep the current password.</help>
+    </field>
+    <field>
+        <id>protondrivebackup.passwordconfirm</id>
+        <label>Confirm password</label>
+        <type>password</type>
+    </field>
+</form>

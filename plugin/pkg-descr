@@ -1,0 +1,8 @@
+Backs up the OPNsense configuration to Proton Drive using the official
+Proton Drive SDK.
+
+Sign-in takes place on the Proton website, two-factor authentication
+included: the firewall never sees the account password. Every upload is
+read back and compared before old backups are cleaned up.
+
+This is a third-party application not officially supported by Proton.

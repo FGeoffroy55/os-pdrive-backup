@@ -1,0 +1,50 @@
+#!/bin/sh
+# Adds the os-pdrive-backup pkg repository to the firewall. Run as root:
+#   sh depot.sh           adds the repository, then installs or updates the plugin from it
+#   sh depot.sh remove    removes the repository (the plugin stays installed)
+# OPNsense suspends its own updates if a configured repository does not respond: on failure, everything is undone.
+set -eu
+NAME=PDriveBackup
+PACKAGE=os-pdrive-backup
+ETC="${PKG_ETC:-/usr/local/etc/pkg}"
+CONF="$ETC/repos/$NAME.conf"
+KEYS="$ETC/fingerprints/$NAME"
+
+forget() {
+    rm -f "$CONF" "$KEYS/trusted/$PACKAGE"
+    rmdir "$KEYS/trusted" "$KEYS/revoked" "$KEYS" 2>/dev/null || true
+}
+
+case "${1:-}" in
+    remove)
+        forget
+        echo "Repository $NAME removed."
+        exit 0
+        ;;
+esac
+
+mkdir -p "$ETC/repos" "$KEYS/trusted" "$KEYS/revoked"
+cat > "$KEYS/trusted/$PACKAGE" <<EOF
+function: "sha256"
+fingerprint: "@FINGERPRINT@"
+EOF
+cat > "$CONF" <<EOF
+$NAME: {
+  fingerprints: "$KEYS",
+  url: "@URL@",
+  signature_type: "fingerprints",
+  priority: 5,
+  enabled: yes
+}
+EOF
+
+# "pkg update" may succeed despite a rejected signature: all that matters is that the package became visible.
+# -f attaches a manually installed plugin to the repository, even at the same version.
+if ! { pkg update -f -r "$NAME" &&
+    [ "$(pkg rquery -U -r "$NAME" %n "$PACKAGE")" = "$PACKAGE" ] &&
+    pkg install -f -y -r "$NAME" "$PACKAGE"; }; then
+    forget
+    echo "Failed (repository unreachable, signature or package rejected): the repository has not been added." >&2
+    exit 1
+fi
+echo "Repository $NAME added. Updates will show up in System > Firmware."

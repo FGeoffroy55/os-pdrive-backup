@@ -1,0 +1,56 @@
+<model>
+    <mount>//OPNsense/ProtonDriveBackup</mount>
+    <version>1.0.0</version>
+    <description>Proton Drive configuration backup</description>
+    <items>
+        <enabled type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </enabled>
+        <backuptime type="TextField">
+            <Mask>/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/</Mask>
+            <ValidationMessage>Enter a time between 00:00 and 23:59, such as 03:30.</ValidationMessage>
+        </backuptime>
+        <folder type="TextField">
+            <Default>OPNsense</Default>
+            <Required>Y</Required>
+            <Mask>/^(?!.*(^|\/)\.{1,2}(\/|$))[^\\\x00-\x1f]*[^\\\/\s\x00-\x1f][^\\\x00-\x1f]*$/u</Mask>
+            <ValidationMessage>Enter a folder path such as "Backups/OPNsense".</ValidationMessage>
+        </folder>
+        <prefixhostname type="BooleanField">
+            <Default>1</Default>
+            <Required>Y</Required>
+        </prefixhostname>
+        <backupcount type="IntegerField">
+            <Default>5</Default>
+            <Required>Y</Required>
+            <MinimumValue>0</MinimumValue>
+            <MaximumValue>5000</MaximumValue>
+            <ValidationMessage>Enter a number between 0 and 5000.</ValidationMessage>
+        </backupcount>
+        <prune type="OptionField">
+            <Default>trash</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <trash>Move to the Proton Drive trash</trash>
+                <delete>Delete permanently</delete>
+            </OptionValues>
+        </prune>
+        <onchange type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </onchange>
+        <changedelay type="IntegerField">
+            <Default>60</Default>
+            <Required>Y</Required>
+            <MinimumValue>10</MinimumValue>
+            <MaximumValue>3600</MaximumValue>
+            <ValidationMessage>Enter a number of seconds between 10 and 3600.</ValidationMessage>
+        </changedelay>
+        <encrypt type="BooleanField">
+            <Default>0</Default>
+            <Required>Y</Required>
+        </encrypt>
+        <password type="UpdateOnlyTextField"/>
+    </items>
+</model>

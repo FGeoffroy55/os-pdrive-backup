@@ -1,0 +1,28 @@
+{
+    // Same mappings as the official CLI: SDK and sign-in library taken from their sources,
+    // crypto from the patched version installed by the CLI.
+    "compilerOptions": {
+        "baseUrl": ".",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "target": "esnext",
+        "strict": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "preserveSymlinks": false,
+        "lib": ["esnext", "dom", "DOM.AsyncIterable", "DOM.Iterable"],
+        "types": ["@protontech/global-types", "bun"],
+        "paths": {
+            "proton-drive-sdk-account": ["../vendor/sdk/incubating/account/js/src/index.ts"],
+            "proton-drive-sdk-account/*": ["../vendor/sdk/incubating/account/js/src/*"],
+            "@protontech/drive-sdk": ["../vendor/sdk/client/js/src/index.ts"],
+            "@protontech/drive-sdk/*": ["../vendor/sdk/client/js/src/*"],
+            "@protontech/crypto": ["../vendor/sdk/cli/node_modules/@protontech/crypto/src/index.ts"],
+            "@protontech/crypto/*": ["../vendor/sdk/cli/node_modules/@protontech/crypto/src/*"]
+        }
+    },
+    "include": ["src/**/*.ts", "test/**/*.ts"]
+}

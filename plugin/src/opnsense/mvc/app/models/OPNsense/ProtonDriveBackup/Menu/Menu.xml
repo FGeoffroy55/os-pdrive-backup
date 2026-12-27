@@ -1,0 +1,7 @@
+<menu>
+    <System>
+        <Configuration>
+            <ProtonDrive VisibleName="Proton Drive (unofficial)" url="/ui/protondrivebackup"/>
+        </Configuration>
+    </System>
+</menu>

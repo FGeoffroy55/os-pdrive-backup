@@ -1,0 +1,24 @@
+# Opens an issue when Proton changes the rules, the license or the JavaScript version of its SDK.
+# GitHub suspends scheduled workflows after 60 days without repository activity: it sends an email, and the
+# "Enable workflow" button in the Actions tab restarts them.
+name: Proton SDK watch
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: watch-sdk
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/watch-sdk.sh issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

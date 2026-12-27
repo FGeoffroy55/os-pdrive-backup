@@ -1,0 +1,10 @@
+<acl>
+    <page-system-protondrivebackup>
+        <name>System: Configuration: Proton Drive (unofficial)</name>
+        <authority>unrestricted</authority>
+        <patterns>
+            <pattern>ui/protondrivebackup/*</pattern>
+            <pattern>api/protondrivebackup/*</pattern>
+        </patterns>
+    </page-system-protondrivebackup>
+</acl>
